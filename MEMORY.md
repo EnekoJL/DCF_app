@@ -18,9 +18,12 @@ y `docs/sevcon_parameters.md`.
   `origin/main`. El 2026-10-23 se sobrescribió `main` (force push, decisión del usuario): antes
   contenía otro proyecto, "DCF calibration studio" (PySide6, commit `ae35bb3`), del que hay copia
   local en la rama `backup-calibration-studio`.
-- Clones: desarrollo en WSL (`~/workdir/CFD_Sevcon`), copia de ejecución sincronizada por rsync
-  (`C:\Z-Eneko\CFD_Sevcon`, sin `.git`) y un clon de pruebas del usuario
-  (`C:\Z-Eneko\test\DCF_app`, autor git "Enekin").
+- Copias: desarrollo en WSL (`~/workdir/CFD_Sevcon`) y copia de Windows `C:\Z-Eneko\CFD_Sevcon`.
+  La de Windows **también es un repo git**, porque rsync copia `.git`; desde Git for Windows
+  está limpia y tiene el mismo `origin`, así que se puede hacer push desde ahí. El clon de
+  pruebas `C:\Z-Eneko\test\DCF_app` ya no existe (2026-11-24). En `data/samples/` de Windows
+  hay un `diff_circe-…pdf` sin seguimiento, exportado por el usuario: no tocarlo.
+- 2026-11-24: quitado el bit de ejecución de 6 DCF (salían como modificados en Git for Windows).
 
 ## Registro de cambios
 
@@ -62,6 +65,11 @@ y `docs/sevcon_parameters.md`.
   - **Problema encontrado:** desde la red del usuario, los push por HTTPS de unos 75 KB fallan
     con `HTTP 408`. Los de pocos KB sí pasan. Ni `http.postBuffer` ni HTTP/1.1 lo arreglan,
     así que es la red (proxy/VPN). SSH a GitHub responde, pero la clave no está dada de alta.
+    Medido con una rama temporal (ya borrada): 10 KB pasan y 30 KB se cuelgan.
+    **Solución:** push por SSH. La clave de WSL `~/.ssh/id_ed25519` está dada de alta en GitHub
+    (EnekoJL). En el `~/.gitconfig` de WSL está `url."git@github.com:".pushInsteadOf
+    "https://github.com/"`: el remoto sigue en HTTPS (se copia así a Windows), pero desde WSL
+    los push van por SSH. Windows no tiene clave SSH, así que allí el push va por HTTPS.
 - **2026-11-24** — Preparado para entregarlo a un profesor. Comprobado desde un clon limpio:
   instalación, 131 tests, `ruff`, `mypy` y CLI correctos.
   - Añadido `.gitattributes`: `*.bat` con CRLF (un `.bat` en LF puede fallar en `cmd`), y `*.dcf`
